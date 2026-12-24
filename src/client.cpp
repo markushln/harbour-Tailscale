@@ -67,7 +67,11 @@ void Client::up()
     connect(m_cmd, (void (QProcess::*)(int)) &QProcess::finished, this, &Client::onUpFinished);
     connect(m_cmd, &QProcess::readyReadStandardOutput, this, &Client::onUpReadyRead);
 
-    m_cmd->start(QStringLiteral("/usr/bin/tailscale"), QStringList("up"));
+    QStringList args;
+    args << QStringLiteral("up")
+         << QStringLiteral("--login-server=") + loginServer();
+
+    m_cmd->start(QStringLiteral("/usr/bin/tailscale"), args);
 }
 
 void Client::onUpFinished(int exitCode)
@@ -81,7 +85,7 @@ void Client::onUpFinished(int exitCode)
 
 void Client::onUpReadyRead()
 {
-    static const QRegularExpression regexp("(https://login\\.tailscale\\.com/a/\\S+)");
+    static const QRegularExpression regexp(QStringLiteral("To authenticate, visit:\\s+(https?://\\S+)\\s"));
 
     QRegularExpressionMatch match = regexp.match(m_cmd->readAllStandardOutput());
     if (match.hasMatch()) {
@@ -116,6 +120,23 @@ QString Client::getVersion() const
     return cmd.readAllStandardOutput();
 }
 
+QString Client::loginServer() const
+{
+    QSettings settings(settingsFilePath(), QSettings::IniFormat);
+    return settings.value(QStringLiteral("loginServer"),
+                          QStringLiteral("https://controlplane.tailscale.com")).toString();
+}
+
+void Client::setLoginServer(const QString &url)
+{
+    QSettings settings(settingsFilePath(), QSettings::IniFormat);
+    if (url.isEmpty())
+        settings.remove(QStringLiteral("loginServer"));
+    else
+        settings.setValue(QStringLiteral("loginServer"), url);
+}
+
+
 bool Client::acceptRoutes() const
 {
     QSettings settings(settingsFilePath(), QSettings::IniFormat);
@@ -140,6 +161,32 @@ void Client::applyAcceptRoutes()
                                         : QStringLiteral("--accept-routes=false")));
     cmd.waitForFinished();
 }
+
+bool Client::acceptDNS() const
+{
+    QSettings settings(settingsFilePath(), QSettings::IniFormat);
+    return settings.value(QStringLiteral("acceptDNS"), false).toBool();
+}
+
+void Client::setAcceptDNS(bool enabled)
+{
+    QSettings settings(settingsFilePath(), QSettings::IniFormat);
+    settings.setValue(QStringLiteral("acceptDNS"), enabled);
+}
+
+void Client::applyAcceptDNS()
+{
+    QSettings settings(settingsFilePath(), QSettings::IniFormat);
+    const bool enabled = settings.value(QStringLiteral("acceptDNS"), false).toBool();
+
+    QProcess cmd;
+    cmd.start(QStringLiteral("/usr/bin/tailscale"),
+              QStringList() << QStringLiteral("set")
+                            << (enabled ? QStringLiteral("--accept-dns")
+                                        : QStringLiteral("--accept-dns=false")));
+    cmd.waitForFinished();
+}
+
 
 void Client::setExitNode(const QString &node)
 {

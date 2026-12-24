@@ -16,10 +16,15 @@ public:
     Q_INVOKABLE QString getStatus() const;
     Q_INVOKABLE bool isUp() const;
     Q_INVOKABLE QString getVersion() const;
+    Q_INVOKABLE QString loginServer() const;
+    Q_INVOKABLE void setLoginServer(const QString &url);
     Q_INVOKABLE void up();
     Q_INVOKABLE bool acceptRoutes() const;
     Q_INVOKABLE void setAcceptRoutes(bool enabled);
     Q_INVOKABLE void applyAcceptRoutes();
+    Q_INVOKABLE bool acceptDNS() const;
+    Q_INVOKABLE void setAcceptDNS(bool enabled);
+    Q_INVOKABLE void applyAcceptDNS();
     Q_INVOKABLE void setExitNode(const QString &node);
     Q_INVOKABLE void unsetExitNode();
 

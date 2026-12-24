@@ -106,6 +106,7 @@ Page {
             refresh.enabled = isUp;
             if (isUp) {
                 client.applyAcceptRoutes();
+                client.applyAcceptDNS();
             }
         }
     }
@@ -295,6 +296,7 @@ Page {
             refreshStatus();
             if (client.isUp()) {
                 client.applyAcceptRoutes();
+                client.applyAcceptDNS();
             }
         }, function (error, message) {
             console.log("StartUnit failed (" + error + "):", message);

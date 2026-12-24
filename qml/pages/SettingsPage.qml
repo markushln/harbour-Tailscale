@@ -53,6 +53,41 @@ Page {
                     }
                 }
             }
+            TextSwitch {
+                id: acceptDNSSwitch
+                property bool completed: false
+
+                text: qsTr("Accept dns")
+                description: qsTr("Accepts the dns configuration from the admin panel")
+                checked: client.acceptDNS()
+                enabled: client.isUp()
+
+                Component.onCompleted: completed = true
+
+                onCheckedChanged: {
+                    client.setAcceptDNS(checked);
+                    if (completed) {
+                        client.applyAcceptDNS();
+                    }
+                }
+            }
+
+            TextField {
+                id: loginServerField
+                width: parent.width
+                label: qsTr("Login server")
+                placeholderText: qsTr("Login server URL")
+                text: client.loginServer()
+                enabled: !client.isUp()
+                inputMethodHints: Qt.ImhUrlCharactersOnly
+                                  | Qt.ImhNoAutoUppercase
+                                  | Qt.ImhNoPredictiveText
+
+                onTextChanged: client.setLoginServer(text.trim())
+
+                EnterKey.iconSource: "image://theme/icon-m-enter-close"
+                EnterKey.onClicked: focus = false
+            }
 
             SectionHeader {
                 text: qsTr("Tailscale version")
@@ -71,3 +106,4 @@ Page {
         VerticalScrollDecorator {}
     }
 }
+
