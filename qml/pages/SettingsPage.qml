@@ -76,7 +76,7 @@ Page {
                 id: loginServerField
                 width: parent.width
                 label: qsTr("Login server")
-                placeholderText: qsTr("Login server URL")
+                placeholderText: qsTr("Login server url")
                 text: client.loginServer()
                 enabled: !client.isUp()
                 inputMethodHints: Qt.ImhUrlCharactersOnly

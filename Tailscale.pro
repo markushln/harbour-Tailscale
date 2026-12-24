@@ -20,6 +20,7 @@ OTHER_FILES += \
 
 CONFIG += sailfishapp_i18n
 TRANSLATIONS += \
+    translations/harbour-tailscale-de.ts \
     translations/harbour-tailscale-es.ts \
     translations/harbour-tailscale-et.ts \
     translations/harbour-tailscale-it.ts \
