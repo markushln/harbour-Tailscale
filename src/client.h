@@ -17,6 +17,7 @@ public:
     Q_INVOKABLE bool isUp() const;
     Q_INVOKABLE QString getVersion() const;
     Q_INVOKABLE QString loginServer() const;
+    Q_INVOKABLE QString currentLoginServer() const;
     Q_INVOKABLE void setLoginServer(const QString &url);
     Q_INVOKABLE void up();
     Q_INVOKABLE bool acceptRoutes() const;

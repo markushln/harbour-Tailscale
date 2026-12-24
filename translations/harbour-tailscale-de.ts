@@ -16,11 +16,11 @@
     <name>MainPage</name>
     <message>
         <source>Down</source>
-        <translation>Inaktiv</translation>
+        <translation>Deaktivieren</translation>
     </message>
     <message>
         <source>Up</source>
-        <translation>Aktiv</translation>
+        <translation>Aktivieren</translation>
     </message>
     <message>
         <source>This device</source>
@@ -29,7 +29,7 @@
     <message>
         <source>Online</source>
         <translation>Online</translation>
-    </message>
+    </message>:Down
     <message>
         <source>Seen </source>
         <translation>Zuletzt gesehen </translation>

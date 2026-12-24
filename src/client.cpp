@@ -30,6 +30,8 @@
 #include <QRegularExpressionMatch>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 namespace {
 
@@ -59,6 +61,18 @@ QString Client::getStatus() const
     return QString(cmd.readAllStandardOutput());
 }
 
+QString Client::currentLoginServer() const
+{
+    QProcess cmd;
+    cmd.start(QStringLiteral("/usr/bin/tailscale"),
+              QStringList() << QStringLiteral("debug") << QStringLiteral("prefs"));
+    if (!cmd.waitForFinished(3000))
+        return QString();
+
+    return QJsonDocument::fromJson(cmd.readAllStandardOutput())
+            .object().value(QStringLiteral("ControlURL")).toString();
+}
+
 void Client::up()
 {
     m_cmd = new QProcess(this);
@@ -67,9 +81,14 @@ void Client::up()
     connect(m_cmd, (void (QProcess::*)(int)) &QProcess::finished, this, &Client::onUpFinished);
     connect(m_cmd, &QProcess::readyReadStandardOutput, this, &Client::onUpReadyRead);
 
-    QStringList args;
-    args << QStringLiteral("up")
-         << QStringLiteral("--login-server=") + loginServer();
+    QStringList args(QStringLiteral("up"));
+
+    // Check if the server changed since last time
+    if (currentLoginServer() != loginServer()) {
+        args << QStringLiteral("--login-server=") + loginServer()
+             << QStringLiteral("--force-reauth")
+             << QStringLiteral("--reset");
+    }
 
     m_cmd->start(QStringLiteral("/usr/bin/tailscale"), args);
 }
